@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قدرة الله تعالى - درس تفاعلي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Tajawal', sans-serif; }
+        .quran-text { font-family: 'Amiri', serif; font-size: 1.4rem; line-height: 2.2; }
+        .animate-fadeIn { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .section-btn.active { background: white; color: #0d9488; box-shadow: 0 10px 25px rgba(0,0,0,0.1); transform: scale(1.05); }
+        .section-btn.completed { background: #2dd4bf; color: white; }
+        .verse-box { 
+            background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+            border-right: 4px solid #14b8a6;
+        }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(20, 184, 166, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(20, 184, 166, 0.8); }
+        }
+        .glow-animation { animation: glow 2s ease-in-out infinite; }
+        .miracle-card { 
+            background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
+            border: 2px solid #99f6e4;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .float-animation { animation: float 3s ease-in-out infinite; }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-teal-50 via-emerald-50 to-cyan-50">
+    <div id="app" class="p-4 md:p-8">
+        <div class="max-w-4xl mx-auto">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 rounded-2xl p-6 mb-6 shadow-xl">
+                <h1 class="text-3xl md:text-4xl font-bold text-white text-center mb-2">
+                    <span class="text-4xl">🌟</span> قدرة الله تعالى
+                </h1>
+                <p class="text-teal-100 text-center text-lg mb-1">آيات من سورة النحل (65-69)</p>
+                <p class="text-teal-200 text-center text-sm">الصف الخامس - الفصل الدراسي الثاني - المحور الرابع: علوم واكتشافات</p>
+                
+                <!-- Navigation -->
+                <div id="nav-buttons" class="flex flex-wrap justify-center gap-2 mt-6"></div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="bg-white rounded-full h-4 mb-6 shadow-inner overflow-hidden">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-teal-400 to-emerald-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
+            </div>
+
+            <!-- Main Content -->
+            <div id="content" class="animate-fadeIn"></div>
+
+            <!-- Footer -->
+            <div class="text-center text-gray-500 text-sm mt-8 pb-4">
+                إعداد : الأستاذ خليل البلوشي
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let state = {
+            currentSection: 0,
+            score: 0,
+            completedSections: [],
+            currentQuizIndex: 0,
+            selectedAnswer: null,
+            showResult: false,
+            isCorrect: null,
+            showCelebration: false,
+            currentVerse: 0
+        };
+
+        // Data
+        const sections = [
+            { id: 0, title: 'المقدمة', icon: '📚' },
+            { id: 1, title: 'الآيات الكريمة', icon: '📖' },
+            { id: 2, title: 'معاني المفردات', icon: '📝' },
+            { id: 3, title: 'مظاهر القدرة', icon: '🌍' },
+            { id: 4, title: 'الدروس والعبر', icon: '💡' },
+            { id: 5, title: 'الاختبار', icon: '✅' },
+        ];
+
+        // الآيات الكريمة
+        const verses = [
+            {
+                num: 65,
+                text: 'وَاللَّهُ أَنزَلَ مِنَ السَّمَاءِ مَاءً فَأَحْيَا بِهِ الْأَرْضَ بَعْدَ مَوْتِهَا ۚ إِنَّ فِي ذَٰلِكَ لَآيَةً لِّقَوْمٍ يَسْمَعُونَ',
+                topic: 'إنزال المطر وإحياء الأرض'
+            },
+            {
+                num: 66,
+                text: 'وَإِنَّ لَكُمْ فِي الْأَنْعَامِ لَعِبْرَةً ۖ نُّسْقِيكُم مِّمَّا فِي بُطُونِهِ مِن بَيْنِ فَرْثٍ وَدَمٍ لَّبَنًا خَالِصًا سَائِغًا لِّلشَّارِبِينَ',
+                topic: 'اللبن من الأنعام'
+            },
+            {
+                num: 67,
+                text: 'وَمِن ثَمَرَاتِ النَّخِيلِ وَالْأَعْنَابِ تَتَّخِذُونَ مِنْهُ سَكَرًا وَرِزْقًا حَسَنًا ۗ إِنَّ فِي ذَٰلِكَ لَآيَةً لِّقَوْمٍ يَعْقِلُونَ',
+                topic: 'ثمرات النخيل والأعناب'
+            },
+            {
+                num: 68,
+                text: 'وَأَوْحَىٰ رَبُّكَ إِلَى النَّحْلِ أَنِ اتَّخِذِي مِنَ الْجِبَالِ بُيُوتًا وَمِنَ الشَّجَرِ وَمِمَّا يَعْرِشُونَ',
+                topic: 'وحي الله للنحل'
+            },
+            {
+                num: 69,
+                text: 'ثُمَّ كُلِي مِن كُلِّ الثَّمَرَاتِ فَاسْلُكِي سُبُلَ رَبِّكِ ذُلُلًا ۚ يَخْرُجُ مِن بُطُونِهَا شَرَابٌ مُّخْتَلِفٌ أَلْوَانُهُ فِيهِ شِفَاءٌ لِّلنَّاسِ ۗ إِنَّ فِي ذَٰلِكَ لَآيَةً لِّقَوْمٍ يَتَفَكَّرُونَ',
+                topic: 'العسل شفاء للناس'
+            }
+        ];
+
+        // معاني المفردات
+        const vocabulary = [
+            { word: 'آية', meaning: 'علامة ودلالة وعبرة', verse: 65 },
+            { word: 'الأنعام', meaning: 'البقر والإبل والغنم', verse: 66 },
+            { word: 'فَرْث', meaning: 'ما في الكرش من بقايا الطعام', verse: 66 },
+            { word: 'سائغاً', meaning: 'سهل المرور في الحلق، لذيذ الطعم', verse: 66 },
+            { word: 'سَكَراً', meaning: 'الخمر (وهي محرمة)', verse: 67 },
+            { word: 'رزقاً حسناً', meaning: 'الطعام الطيب الحلال كالتمر والزبيب', verse: 67 },
+            { word: 'أوحى', meaning: 'ألهم وأرشد', verse: 68 },
+            { word: 'يَعْرِشون', meaning: 'يبنون ويُقيمون (البيوت)', verse: 68 },
+            { word: 'ذُلُلاً', meaning: 'مُذَلَّلة سهلة ميسرة', verse: 69 },
+            { word: 'شراب', meaning: 'العسل', verse: 69 }
+        ];
+
+        // مظاهر قدرة الله
+        const miracles = [
+            {
+                icon: '🌧️',
+                title: 'إنزال المطر',
+                description: 'الله ينزل الماء من السماء فيحيي به الأرض الميتة الجدباء',
+                detail: 'تحويل الأرض الجافة إلى حدائق خضراء بقطرات المطر',
+                verse: 65
+            },
+            {
+                icon: '🥛',
+                title: 'اللبن من الأنعام',
+                description: 'إخراج اللبن الخالص من بين فرث ودم',
+                detail: 'لبن أبيض نقي سائغ للشاربين يخرج من بين الفضلات والدم',
+                verse: 66
+            },
+            {
+                icon: '🌴',
+                title: 'ثمرات النخيل والأعناب',
+                description: 'الرزق الحسن من ثمار النخيل والعنب',
+                detail: 'التمر والزبيب والعصائر الطبيعية رزق حلال طيب',
+                verse: 67
+            },
+            {
+                icon: '🐝',
+                title: 'النحل والعسل',
+                description: 'إلهام النحل لصنع بيوتها وإنتاج العسل',
+                detail: 'عسل مختلف الألوان فيه شفاء للناس من الأمراض',
+                verse: '68-69'
+            }
+        ];
+
+        // مواطن بيوت النحل
+        const beeHomes = [
+            { place: 'الجبال', icon: '🏔️', description: 'تتخذ النحل من شقوق الجبال بيوتاً' },
+            { place: 'الشجر', icon: '🌳', description: 'تبني أعشاشها في تجاويف الأشجار' },
+            { place: 'ما يعرشون', icon: '🏠', description: 'خلايا النحل التي يصنعها الإنسان' }
+        ];
+
+        const quizQuestions = [
+            {
+                question: 'ما معنى كلمة "آية" في الآية الكريمة؟',
+                options: ['آية قرآنية', 'علامة ودلالة وعبرة', 'جمال وبهاء'],
+                correct: 1,
+                explanation: 'آية تعني علامة ودلالة وعبرة تدل على قدرة الله تعالى'
+            },
+            {
+                question: 'ما المقصود بـ "الأنعام" في الآية (66)؟',
+                options: ['الطيور', 'البقر والإبل والغنم', 'الأسماك'],
+                correct: 1,
+                explanation: 'الأنعام هي البقر والإبل والغنم التي نستفيد من لبنها'
+            },
+            {
+                question: 'من أين يخرج اللبن حسب الآية الكريمة؟',
+                options: ['من الماء', 'من بين فرث ودم', 'من النباتات'],
+                correct: 1,
+                explanation: 'قال تعالى: "مِن بَيْنِ فَرْثٍ وَدَمٍ لَّبَنًا خَالِصًا" وهذا من عجائب قدرة الله'
+            },
+            {
+                question: 'ما معنى "أوحى" في قوله: "وَأَوْحَىٰ رَبُّكَ إِلَى النَّحْلِ"؟',
+                options: ['أنزل الوحي', 'ألهم وأرشد', 'أعطى'],
+                correct: 1,
+                explanation: 'أوحى هنا تعني ألهم الله النحل وأرشدها لصنع العسل'
+            },
+            {
+                question: 'أين تتخذ النحل بيوتها حسب الآية (68)؟',
+                options: ['في الجبال فقط', 'في الجبال والشجر وما يبني الإنسان', 'في الأرض'],
+                correct: 1,
+                explanation: 'ذكرت الآية ثلاثة مواطن: الجبال، الشجر، وما يعرشون (ما يبنيه الإنسان)'
+            },
+            {
+                question: 'ما الذي يخرج من بطون النحل؟',
+                options: ['ماء', 'شراب (عسل) مختلف ألوانه', 'لبن'],
+                correct: 1,
+                explanation: 'يخرج من بطون النحل العسل وهو شراب مختلف ألوانه فيه شفاء للناس'
+            },
+            {
+                question: 'ما الرزق الحسن من ثمرات النخيل والأعناب؟',
+                options: ['الخمر', 'التمر والزبيب', 'اللحم'],
+                correct: 1,
+                explanation: 'الرزق الحسن هو الطعام الحلال الطيب كالتمر والزبيب والعصائر الطبيعية'
+            },
+            {
+                question: 'ما الفائدة من العسل المذكورة في الآية؟',
+                options: ['طعمه لذيذ فقط', 'فيه شفاء للناس', 'لونه جميل'],
+                correct: 1,
+                explanation: 'قال تعالى: "فِيهِ شِفَاءٌ لِّلنَّاسِ" فالعسل فيه شفاء من كثير من الأمراض'
+            }
+        ];
+
+        // Render Functions
+        function renderNav() {
+            const nav = document.getElementById('nav-buttons');
+            nav.innerHTML = sections.map(section => `
+                <button onclick="goToSection(${section.id})" 
+                    class="section-btn px-3 py-2 rounded-full text-sm font-bold transition-all ${
+                        state.currentSection === section.id ? 'active' : 
+                        state.completedSections.includes(section.id) ? 'completed' : 'bg-white/20 text-white hover:bg-white/30'
+                    }">
+                    ${section.icon} ${section.title}
+                </button>
+            `).join('');
+        }
+
+        function updateProgress() {
+            const progress = (state.completedSections.length / sections.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+        }
+
+        function goToSection(id) {
+            state.currentSection = id;
+            render();
+        }
+
+        function markComplete(id) {
+            if (!state.completedSections.includes(id)) {
+                state.completedSections.push(id);
+            }
+        }
+
+        // Section Renderers
+        function renderIntroduction() {
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div class="bg-gradient-to-br from-teal-50 to-emerald-50 rounded-2xl p-8 border-2 border-teal-200 shadow-lg">
+                        <h2 class="text-3xl font-bold text-teal-800 mb-6 text-center">🌟 مرحباً بك في درس قدرة الله تعالى</h2>
+                        
+                        <div class="flex justify-center mb-6">
+                            <div class="text-7xl float-animation">🕌</div>
+                        </div>
+
+                        <div class="bg-white/80 rounded-xl p-6 mb-6">
+                            <h3 class="text-xl font-bold text-teal-700 mb-4">📖 عن الدرس</h3>
+                            <p class="text-gray-700 text-lg leading-relaxed mb-4">
+                                في هذا الدرس سنتدبر <strong class="text-teal-600">آيات من سورة النحل (65-69)</strong> 
+                                التي تتحدث عن مظاهر قدرة الله تعالى ودلائل ألوهيته في الكون.
+                            </p>
+                            <div class="bg-teal-50 rounded-lg p-4 border border-teal-200">
+                                <p class="text-teal-800 font-bold text-center">سورة النحل - مكية - عدد آياتها 128 آية</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white/80 rounded-xl p-6 mb-6">
+                            <h3 class="text-xl font-bold text-teal-700 mb-4">🎯 ماذا ستتعلم؟</h3>
+                            <ul class="space-y-3 text-lg text-gray-700">
+                                <li class="flex items-center gap-3">
+                                    <span class="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center text-sm font-bold">١</span>
+                                    <span>قراءة الآيات الكريمة قراءة صحيحة</span>
+                                </li>
+                                <li class="flex items-center gap-3">
+                                    <span class="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center text-sm font-bold">٢</span>
+                                    <span>فهم معاني المفردات الجديدة</span>
+                                </li>
+                                <li class="flex items-center gap-3">
+                                    <span class="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center text-sm font-bold">٣</span>
+                                    <span>التعرف على مظاهر قدرة الله في الكون</span>
+                                </li>
+                                <li class="flex items-center gap-3">
+                                    <span class="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center text-sm font-bold">٤</span>
+                                    <span>استخلاص الدروس والعبر</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="grid md:grid-cols-4 gap-4">
+                            ${miracles.map(m => `
+                                <div class="bg-white rounded-xl p-4 text-center border-2 border-teal-200 card-hover">
+                                    <div class="text-4xl mb-2">${m.icon}</div>
+                                    <p class="text-sm font-bold text-teal-700">${m.title}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <button onclick="markComplete(0); goToSection(1);" class="w-full py-4 bg-gradient-to-r from-teal-500 to-emerald-500 text-white text-xl font-bold rounded-xl hover:from-teal-600 hover:to-emerald-600 transition-all transform hover:scale-[1.02] shadow-lg">
+                        اقرأ الآيات الكريمة ←
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderVerses() {
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-6 border-2 border-emerald-200">
+                        <h2 class="text-2xl font-bold text-emerald-800 mb-6 text-center">📖 الآيات الكريمة</h2>
+                        
+                        <div class="bg-white rounded-xl p-4 mb-6 text-center border-2 border-emerald-200">
+                            <p class="text-emerald-700 font-bold">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+                        </div>
+
+                        <div class="space-y-4">
+                            ${verses.map(v => `
+                                <div class="verse-box rounded-xl p-5 card-hover">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <span class="bg-emerald-500 text-white px-3 py-1 rounded-full text-sm font-bold">الآية ${v.num}</span>
+                                        <span class="text-xs text-emerald-600 bg-emerald-100 px-2 py-1 rounded">${v.topic}</span>
+                                    </div>
+                                    <p class="quran-text text-gray-800 text-center leading-loose">${v.text}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="mt-6 bg-gradient-to-r from-amber-100 to-yellow-100 rounded-xl p-5 border-2 border-amber-300">
+                            <h3 class="text-lg font-bold text-amber-700 mb-2 flex items-center gap-2">
+                                <span class="text-2xl">📌</span> ملاحظة
+                            </h3>
+                            <p class="text-gray-700">
+                                هذه الآيات تدعو إلى <strong>التفكر والتدبر</strong> في مخلوقات الله، ولاحظ تكرار:
+                                <br>
+                                • "لِقَوْمٍ <strong class="text-emerald-600">يَسْمَعُونَ</strong>" - "لِقَوْمٍ <strong class="text-emerald-600">يَعْقِلُونَ</strong>" - "لِقَوْمٍ <strong class="text-emerald-600">يَتَفَكَّرُونَ</strong>"
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button onclick="goToSection(0)" class="flex-1 py-3 bg-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-300 transition-all">→ السابق</button>
+                        <button onclick="markComplete(1); goToSection(2);" class="flex-1 py-3 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold rounded-xl hover:from-emerald-600 hover:to-teal-600 transition-all">معاني المفردات ←</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderVocabulary() {
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 border-2 border-blue-200">
+                        <h2 class="text-2xl font-bold text-blue-800 mb-6 text-center">📝 معاني المفردات</h2>
+                        
+                        <div class="grid md:grid-cols-2 gap-4">
+                            ${vocabulary.map(v => `
+                                <div class="bg-white rounded-xl p-4 border-2 border-blue-200 card-hover">
+                                    <div class="flex items-center gap-3 mb-2">
+                                        <span class="bg-blue-500 text-white px-3 py-1 rounded-full font-bold text-lg">${v.word}</span>
+                                        <span class="text-xs text-blue-500 bg-blue-100 px-2 py-1 rounded">آية ${v.verse}</span>
+                                    </div>
+                                    <p class="text-gray-700">${v.meaning}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <!-- مواطن بيوت النحل -->
+                        <div class="mt-6 bg-gradient-to-r from-amber-100 to-yellow-100 rounded-xl p-5 border-2 border-amber-300">
+                            <h3 class="text-lg font-bold text-amber-700 mb-4 text-center">🐝 مواطن بيوت النحل (الآية 68)</h3>
+                            <div class="grid md:grid-cols-3 gap-4">
+                                ${beeHomes.map(h => `
+                                    <div class="bg-white rounded-lg p-4 text-center">
+                                        <div class="text-3xl mb-2">${h.icon}</div>
+                                        <p class="font-bold text-amber-700">${h.place}</p>
+                                        <p class="text-xs text-gray-600 mt-1">${h.description}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button onclick="goToSection(1)" class="flex-1 py-3 bg-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-300 transition-all">→ السابق</button>
+                        <button onclick="markComplete(2); goToSection(3);" class="flex-1 py-3 bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-bold rounded-xl hover:from-blue-600 hover:to-indigo-600 transition-all">مظاهر القدرة ←</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMiracles() {
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-6 border-2 border-purple-200">
+                        <h2 class="text-2xl font-bold text-purple-800 mb-6 text-center">🌍 مظاهر قدرة الله تعالى</h2>
+                        
+                        <p class="text-center text-gray-700 mb-6">تتحدث الآيات عن مظاهر عظيمة من قدرة الله ودلائل ألوهيته</p>
+
+                        <div class="space-y-4">
+                            ${miracles.map((m, i) => `
+                                <div class="miracle-card rounded-xl p-5 card-hover">
+                                    <div class="flex items-start gap-4">
+                                        <div class="text-5xl">${m.icon}</div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center gap-2 mb-2">
+                                                <h3 class="text-xl font-bold text-purple-700">${m.title}</h3>
+                                                <span class="text-xs bg-purple-100 text-purple-600 px-2 py-1 rounded">آية ${m.verse}</span>
+                                            </div>
+                                            <p class="text-gray-700 mb-2">${m.description}</p>
+                                            <p class="text-sm text-gray-600 bg-purple-50 p-2 rounded">${m.detail}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <!-- العسل شفاء -->
+                        <div class="mt-6 bg-gradient-to-r from-amber-100 to-orange-100 rounded-xl p-5 border-2 border-amber-300">
+                            <h3 class="text-lg font-bold text-amber-700 mb-3 text-center">🍯 العسل شفاء للناس</h3>
+                            <div class="bg-white rounded-lg p-4">
+                                <p class="text-gray-700 text-center mb-3">
+                                    قال تعالى: <span class="quran-text text-amber-800">"يَخْرُجُ مِن بُطُونِهَا شَرَابٌ مُّخْتَلِفٌ أَلْوَانُهُ فِيهِ شِفَاءٌ لِّلنَّاسِ"</span>
+                                </p>
+                                <div class="grid grid-cols-3 gap-2 text-center text-sm">
+                                    <div class="bg-amber-100 rounded p-2">
+                                        <span class="text-2xl">🟡</span>
+                                        <p>عسل أصفر</p>
+                                    </div>
+                                    <div class="bg-amber-200 rounded p-2">
+                                        <span class="text-2xl">🟠</span>
+                                        <p>عسل برتقالي</p>
+                                    </div>
+                                    <div class="bg-amber-300 rounded p-2">
+                                        <span class="text-2xl">🟤</span>
+                                        <p>عسل بني</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button onclick="goToSection(2)" class="flex-1 py-3 bg-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-300 transition-all">→ السابق</button>
+                        <button onclick="markComplete(3); goToSection(4);" class="flex-1 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold rounded-xl hover:from-purple-600 hover:to-pink-600 transition-all">الدروس والعبر ←</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLessons() {
+            const lessons = [
+                { icon: '🤲', title: 'شكر نعم الله', description: 'الاعتراف بنعم الله وشكره عليها من المطر واللبن والثمار والعسل' },
+                { icon: '🔍', title: 'التفكر في الكون', description: 'التدبر في مخلوقات الله يزيد الإيمان ويقوي اليقين' },
+                { icon: '📚', title: 'العلم والمعرفة', description: 'الآيات تدعو للتعلم والبحث في أسرار الكون' },
+                { icon: '🌿', title: 'الحفاظ على البيئة', description: 'النحل والنباتات نعم يجب المحافظة عليها' },
+                { icon: '💊', title: 'الاستشفاء بالحلال', description: 'العسل شفاء طبيعي أخبرنا الله عنه في القرآن' },
+                { icon: '🙏', title: 'تعظيم الخالق', description: 'كل هذه المعجزات تدل على عظمة الله وقدرته' }
+            ];
+
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div class="bg-gradient-to-br from-rose-50 to-orange-50 rounded-2xl p-6 border-2 border-rose-200">
+                        <h2 class="text-2xl font-bold text-rose-800 mb-6 text-center">💡 الدروس والعبر المستفادة</h2>
+                        
+                        <div class="grid md:grid-cols-2 gap-4 mb-6">
+                            ${lessons.map(l => `
+                                <div class="bg-white rounded-xl p-5 border-2 border-rose-200 card-hover">
+                                    <div class="text-4xl text-center mb-3">${l.icon}</div>
+                                    <h3 class="font-bold text-rose-700 text-center mb-2">${l.title}</h3>
+                                    <p class="text-gray-600 text-sm text-center">${l.description}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <!-- السؤال التأملي -->
+                        <div class="bg-gradient-to-r from-teal-100 to-cyan-100 rounded-xl p-5 border-2 border-teal-300">
+                            <h3 class="text-lg font-bold text-teal-700 mb-3 text-center">❓ تأمل وفكر</h3>
+                            <div class="space-y-3">
+                                <div class="bg-white rounded-lg p-3">
+                                    <p class="text-gray-700"><strong>س:</strong> إلامَ تدعو الآيات الكريمة؟</p>
+                                    <p class="text-teal-700 mt-1"><strong>ج:</strong> تدعو إلى التفكر والتدبر في مخلوقات الله والاعتبار بها</p>
+                                </div>
+                                <div class="bg-white rounded-lg p-3">
+                                    <p class="text-gray-700"><strong>س:</strong> ما الذي يدل على قدرة الله في اللبن؟</p>
+                                    <p class="text-teal-700 mt-1"><strong>ج:</strong> خروج اللبن الخالص الأبيض النقي من بين فرث ودم</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button onclick="goToSection(3)" class="flex-1 py-3 bg-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-300 transition-all">→ السابق</button>
+                        <button onclick="markComplete(4); goToSection(5);" class="flex-1 py-3 bg-gradient-to-r from-rose-500 to-orange-500 text-white font-bold rounded-xl hover:from-rose-600 hover:to-orange-600 transition-all">الاختبار ←</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleQuizAnswer(optionIndex) {
+            if (state.selectedAnswer !== null) return;
+            
+            state.selectedAnswer = optionIndex;
+            state.isCorrect = optionIndex === quizQuestions[state.currentQuizIndex].correct;
+            if (state.isCorrect) state.score++;
+            state.showResult = true;
+            render();
+        }
+
+        function nextQuestion() {
+            if (state.currentQuizIndex < quizQuestions.length - 1) {
+                state.currentQuizIndex++;
+                state.selectedAnswer = null;
+                state.isCorrect = null;
+                state.showResult = false;
+            } else {
+                state.showCelebration = true;
+                markComplete(5);
+            }
+            render();
+        }
+
+        function resetQuiz() {
+            state.currentQuizIndex = 0;
+            state.score = 0;
+            state.selectedAnswer = null;
+            state.isCorrect = null;
+            state.showResult = false;
+            state.showCelebration = false;
+            render();
+        }
+
+        function renderQuiz() {
+            if (state.showCelebration) {
+                return `
+                    <div class="bg-gradient-to-br from-yellow-50 to-amber-50 rounded-2xl p-8 border-2 border-yellow-300 text-center animate-fadeIn">
+                        <div class="text-6xl mb-4">🏆</div>
+                        <h2 class="text-3xl font-bold text-amber-800 mb-4">أحسنت! أكملت الاختبار</h2>
+                        <div class="text-6xl font-bold text-amber-600 mb-4">${state.score} / ${quizQuestions.length}</div>
+                        <div class="text-xl text-gray-700 mb-6">
+                            ${state.score === quizQuestions.length ? 'ممتاز! إجابات كاملة 🌟' : 
+                             state.score >= quizQuestions.length * 0.7 ? 'أداء رائع! 👏' : 'راجع الدرس وحاول مرة أخرى 💪'}
+                        </div>
+                        
+                        <div class="bg-white rounded-xl p-4 mb-6 text-right">
+                            <h3 class="font-bold text-amber-700 mb-3 text-center">📝 ملخص الدرس:</h3>
+                            <ul class="space-y-2 text-gray-700 text-sm">
+                                <li>• الآيات من سورة النحل (65-69)</li>
+                                <li>• مظاهر قدرة الله: المطر، اللبن، الثمار، العسل</li>
+                                <li>• النحل تتخذ بيوتها في: الجبال، الشجر، ما يعرشون</li>
+                                <li>• العسل شراب مختلف ألوانه فيه شفاء للناس</li>
+                                <li>• الآيات تدعو للتفكر والتدبر في خلق الله</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="flex gap-4">
+                            <button onclick="resetQuiz()" class="flex-1 py-3 bg-amber-500 text-white font-bold rounded-xl hover:bg-amber-600 transition-all">أعد الاختبار</button>
+                            <button onclick="goToSection(0)" class="flex-1 py-3 bg-gradient-to-r from-teal-500 to-emerald-500 text-white font-bold rounded-xl hover:from-teal-600 hover:to-emerald-600 transition-all">العودة للبداية 🔄</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const question = quizQuestions[state.currentQuizIndex];
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div class="bg-gradient-to-br from-indigo-50 to-violet-50 rounded-2xl p-6 border-2 border-indigo-200">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-2xl font-bold text-indigo-800">✅ اختبر فهمك</h2>
+                            <div class="bg-indigo-500 text-white px-4 py-2 rounded-full font-bold">${state.currentQuizIndex + 1} / ${quizQuestions.length}</div>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-6 mb-6 border-2 border-indigo-200">
+                            <div class="w-full bg-gray-200 rounded-full h-3 mb-6">
+                                <div class="bg-gradient-to-r from-indigo-500 to-violet-500 h-3 rounded-full transition-all duration-500" style="width: ${((state.currentQuizIndex + 1) / quizQuestions.length) * 100}%"></div>
+                            </div>
+
+                            <p class="text-xl font-bold text-gray-800 mb-6 text-center">${question.question}</p>
+
+                            <div class="grid gap-3">
+                                ${question.options.map((option, index) => {
+                                    let classes = 'w-full py-4 px-6 text-lg font-bold rounded-xl transition-all transform';
+                                    if (state.selectedAnswer === null) {
+                                        classes += ' bg-indigo-100 text-indigo-800 hover:bg-indigo-200 hover:scale-[1.02]';
+                                    } else if (state.selectedAnswer === index) {
+                                        classes += state.isCorrect ? ' bg-green-500 text-white' : ' bg-red-500 text-white';
+                                    } else if (index === question.correct) {
+                                        classes += ' bg-green-500 text-white';
+                                    } else {
+                                        classes += ' bg-gray-100 text-gray-500';
+                                    }
+                                    return `<button onclick="handleQuizAnswer(${index})" ${state.selectedAnswer !== null ? 'disabled' : ''} class="${classes}">${option}</button>`;
+                                }).join('')}
+                            </div>
+
+                            ${state.showResult ? `
+                                <div class="mt-6 p-4 rounded-xl ${state.isCorrect ? 'bg-green-100 border-2 border-green-300' : 'bg-red-100 border-2 border-red-300'}">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="text-2xl">${state.isCorrect ? '🎉' : '💡'}</span>
+                                        <span class="font-bold ${state.isCorrect ? 'text-green-700' : 'text-red-700'}">${state.isCorrect ? 'إجابة صحيحة!' : 'إجابة خاطئة'}</span>
+                                    </div>
+                                    <p class="text-gray-700">${question.explanation}</p>
+                                    <button onclick="nextQuestion()" class="mt-4 w-full py-3 bg-indigo-500 text-white font-bold rounded-xl hover:bg-indigo-600 transition-all">
+                                        ${state.currentQuizIndex < quizQuestions.length - 1 ? 'السؤال التالي ←' : 'عرض النتيجة 🏆'}
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function render() {
+            renderNav();
+            updateProgress();
+            
+            const content = document.getElementById('content');
+            switch(state.currentSection) {
+                case 0: content.innerHTML = renderIntroduction(); break;
+                case 1: content.innerHTML = renderVerses(); break;
+                case 2: content.innerHTML = renderVocabulary(); break;
+                case 3: content.innerHTML = renderMiracles(); break;
+                case 4: content.innerHTML = renderLessons(); break;
+                case 5: content.innerHTML = renderQuiz(); break;
+                default: content.innerHTML = renderIntroduction();
+            }
+        }
+
+        // Initialize
+        render();
+    </script>
+</body>
+</html>
